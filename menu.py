@@ -50,28 +50,23 @@ def install(runner):
 def reset(runner):
     info = identify(runner)
     target = runner.serial
-    print('RESET GỐC: XÓA ứng dụng, tài khoản, Wi-Fi và dữ liệu trên TV.')
     print('TV được chọn: ' + info['ro.product.model'] + ' — ' + target)
-    print('Sau reset, cần thiết lập TV và bật lại ADB trước khi cài tool.')
-    # A separate numeric confirmation avoids accidental destructive menu taps.
-    if input('9 = Xác nhận xóa dữ liệu TV này | 0 = Hủy: ').strip() != '9':
-        print('Đã hủy reset.'); return
-    # AOSP reset broadcast. OEM firmware may deny shell's MASTER_CLEAR permission.
-    # Never retry destructive commands automatically or claim dispatch means wiped.
+    print('TV sẽ khởi động vào Recovery (menu khôi phục của TV).')
+    print('Lệnh này KHÔNG tự xóa dữ liệu. Chọn mục xóa trong Recovery nếu cần.')
+    if input('1 = Vào Recovery | 0 = Hủy: ').strip() != '1':
+        print('Đã hủy.'); return
     try:
-        code, out = runner.call(['shell', 'am', 'broadcast', '--user', '0',
-            '-a', 'android.intent.action.FACTORY_RESET', '-p', 'android',
-            '--es', 'android.intent.extra.REASON', 'XiaomiTVToolUserConfirmed'], timeout=20)
+        code, out = runner.call(['reboot', 'recovery'], timeout=20)
     except subprocess.TimeoutExpired:
-        print('Chưa xác nhận kết quả. Kiểm tra TV; không gửi reset lặp lại.')
+        print('Chưa xác nhận kết quả. Kiểm tra màn hình TV trước khi thử lại.')
         runner.serial = ''; return
-    engine.record('factory_reset_requested', code=code, output=out)
+    engine.record('recovery_requested', code=code, output=out)
     if code or any(s in out.lower() for s in ('denial', 'exception', 'permission', 'error')):
-        print('TV không chấp nhận lệnh reset: ' + out)
-        print('Hãy dùng mục Khôi phục cài đặt gốc trong Cài đặt TV.')
+        print('Chưa xác nhận vào Recovery: ' + out)
+        print('Kiểm tra màn hình TV; không tự gửi lại lệnh.')
     else:
-        print('Đã gửi yêu cầu reset. Chỉ khi TV hiện tiến trình xóa/thiết lập ban đầu mới xác nhận thành công.')
-        print('Nếu TV không reset, dùng Khôi phục cài đặt gốc trong Cài đặt TV; không cài tiếp.')
+        print('Đã gửi lệnh vào Recovery. Chờ và kiểm tra màn hình TV.')
+        print('ADB qua Wi-Fi có thể ngắt trong Recovery. Tool không tự chọn xóa dữ liệu.')
     runner.serial = ''
 
 
@@ -81,11 +76,11 @@ def main():
     runner = engine.Runner(adb)
     address = ''
     print('\n=== XIAOMI TV — 2.0 MENU 1 ===')
-    print('Giữ nguyên bộ máy cài 2.0; chỉ thêm menu kết nối và reset riêng.')
+    print('Giữ nguyên bộ máy cài 2.0; chỉ thêm menu kết nối và Recovery riêng.')
     while True:
         print('\nTV: ' + (runner.serial or address or 'chưa chọn'))
         print('1) ' + ('Cài TV bằng quy trình 2.0' if runner.serial else ('Kết nối lại IP ' + address if address else 'Nhập IP và kết nối TV')))
-        print('2) Kết nối với IP khác\n3) Reset gốc TV đã kết nối (xóa dữ liệu)\n0) Thoát')
+        print('2) Kết nối với IP khác\n3) Khởi động TV vào Recovery (menu khôi phục)\n0) Thoát')
         choice = input('Chọn số: ').strip()
         if choice == '0': return
         try:
