@@ -1,5 +1,5 @@
 #!/bin/sh
-# Xiaomi TV Tool — bản fix1.
+# Xiaomi TV Tool — 2.0 Menu 1.
 # Khác bản gốc ở khâu cài đặt: giải nén vào thư mục tạm mới, kiểm tra xong
 # mới thay bản đang dùng (bản cũ giữ ở ~/.xiaomi-tv-tool.bak), nên một lượt
 # cập nhật lỗi không làm hỏng bản đang chạy và không trộn file cũ/mới.
@@ -80,6 +80,7 @@ for folder in ('logs', 'profiles'):
 if not (root / 'manager.py').is_file():
     raise SystemExit('Bo cai thieu manager.py.')
 compile((root / 'manager.py').read_text(encoding='utf-8-sig'), 'manager.py', 'exec')
+compile((root / 'menu.py').read_text(encoding='utf-8-sig'), 'menu.py', 'exec')
 for name, digest in json.loads((root / 'payload-hashes.json').read_text()).items():
     if not re.fullmatch(r'[A-Za-z0-9_.-]+', name):
         raise SystemExit('Ten tai nguyen khong hop le.')
@@ -110,4 +111,7 @@ if ! mv "$STAGE_DIR" "$INSTALL_DIR"; then
   echo 'Khong kich hoat duoc ban moi; da thu tra lai ban cu.'
   exit 1
 fi
-python3 "$INSTALL_DIR/manager.py"
+# Persistent shortcut works in both iSH and Termux: sh ~/tv
+printf '%s\n' '#!/bin/sh' 'exec python3 "$HOME/.xiaomi-tv-tool/menu.py" "$@"' > "$HOME/tv"
+echo 'Lan sau mo tool: sh ~/tv'
+python3 "$INSTALL_DIR/menu.py"
