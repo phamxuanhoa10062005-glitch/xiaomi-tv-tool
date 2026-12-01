@@ -39,10 +39,8 @@ STAGE_DIR=$(mktemp -d "$HOME/.xiaomi-tv-tool.new.XXXXXX")
 TEMP_DIR=$(mktemp -d)
 trap 'rm -f "$TEMP_DIR/xiaomi-phone.zip" "$TEMP_DIR/xiaomi-phone.zip.sha256"; rmdir "$TEMP_DIR" 2>/dev/null || true; rm -rf "$STAGE_DIR"' EXIT HUP INT TERM
 DOWNLOAD="https://github.com/$REPOSITORY/releases/latest/download"
-echo "Dang tai bo cai Xiaomi TV tu github.com/$REPOSITORY (release latest)..."
-curl -fL --retry 2 --connect-timeout 30 "$DOWNLOAD/xiaomi-phone.zip" -o "$TEMP_DIR/xiaomi-phone.zip"
+curl -fsSL --retry 2 --connect-timeout 30 "$DOWNLOAD/xiaomi-phone.zip" -o "$TEMP_DIR/xiaomi-phone.zip"
 curl -fsSL --retry 2 --connect-timeout 30 "$DOWNLOAD/xiaomi-phone.zip.sha256" -o "$TEMP_DIR/xiaomi-phone.zip.sha256"
-echo "SHA-256 nha phat hanh cong bo: $(cut -d' ' -f1 "$TEMP_DIR/xiaomi-phone.zip.sha256")"
 python3 - "$TEMP_DIR" "$STAGE_DIR" <<'PY'
 import hashlib, json, pathlib, re, shutil, stat, sys, zipfile
 temp, root = map(pathlib.Path, sys.argv[1:])
@@ -91,7 +89,6 @@ for name, digest in json.loads((root / 'payload-hashes.json').read_text()).items
             h.update(block)
     if h.hexdigest() != digest:
         raise SystemExit('Tai nguyen khong khop SHA-256: ' + name)
-print('Da san sang. Mo menu cai TV...')
 PY
 # Bản mới đã qua kiểm chứng ở trên; tới đây mới thay bản đang dùng.
 if [ -d "$INSTALL_DIR" ]; then
@@ -102,7 +99,6 @@ if [ -d "$INSTALL_DIR" ]; then
   done
   rm -rf "$BACKUP_DIR"
   mv "$INSTALL_DIR" "$BACKUP_DIR"
-  echo "Da giu ban cai truoc o $BACKUP_DIR"
 fi
 if ! mv "$STAGE_DIR" "$INSTALL_DIR"; then
   if [ ! -e "$INSTALL_DIR" ] && [ -d "$BACKUP_DIR" ]; then
