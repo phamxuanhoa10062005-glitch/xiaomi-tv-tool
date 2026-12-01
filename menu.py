@@ -36,9 +36,7 @@ def install(runner):
     info = identify(runner)
     _, variant, steps = engine.load_plan(int(info['ro.build.version.sdk']))
     engine.preflight(steps)
-    print('Quy trình 2.0 nguyên bản: 119 bước, giữ nguyên APK và tài nguyên.')
-    print('Launcher: ' + variant['launcher'] + ' | Giọng nói: ' + variant['voice'])
-    print('Sẽ thay giao diện, tắt các app theo bản 2.0 và khởi động lại TV.')
+    print('Sẽ thay giao diện, thiết lập ứng dụng và khởi động lại TV.')
     if input('1 = Bắt đầu cài | 0 = Quay lại: ').strip() != '1':
         return
     engine.execute(runner, steps)
@@ -75,12 +73,11 @@ def main():
     if not adb: raise RuntimeError('Thiếu ADB; chạy bộ cài start.sh trước.')
     runner = engine.Runner(adb)
     address = ''
-    print('\n=== XIAOMI TV — 2.0 MENU 1 ===')
-    print('Giữ nguyên bộ máy cài 2.0; chỉ thêm menu kết nối và Recovery riêng.')
+    print('\n=== Hòa Xiaomi ===')
     while True:
         print('\nTV: ' + (runner.serial or address or 'chưa chọn'))
-        print('1) ' + ('Cài TV bằng quy trình 2.0' if runner.serial else ('Kết nối lại IP ' + address if address else 'Nhập IP và kết nối TV')))
-        print('2) Kết nối với IP khác\n3) Khởi động TV vào Recovery (menu khôi phục)\n0) Thoát')
+        print('1) ' + ('Cài đặt TV' if runner.serial else ('Kết nối lại IP ' + address if address else 'Nhập IP và kết nối TV')))
+        print('2) Kết nối với IP khác\n3) Reset cứng TV\n0) Thoát')
         choice = input('Chọn số: ').strip()
         if choice == '0': return
         try:
