@@ -1,4 +1,4 @@
-# Xiaomi TV 2.0 Menu 1
+# Hòa Xiaomi
 
 Bộ máy cài manager.py, workflow và toàn bộ APK/tài nguyên giữ nguyên từng byte từ outputs/auto-update/xiaomi-phone.zip (bản 2.0). Chủ tool đã báo thử thành công trên Android 9, 10, 11 sau reset gốc; đây không phải cam kết tương thích mọi model.
 
@@ -23,7 +23,7 @@ apk add curl ca-certificates && curl -fsSL https://raw.githubusercontent.com/pha
 - 1 khi chưa kết nối: nhập IP TV, mặc định cổng 5555. Sau yêu cầu ADB, chờ 3 giây để tích Cho phép trên TV. Nếu chưa được, menu hiện 1 để thử lại cùng IP. Khi mạng chậm, thao tác ADB có thể mất thêm thời gian.
 - 1 khi đã kết nối: xem model/phiên bản và chọn 1 lần nữa để bắt đầu cài 119 bước của bản 2.0. Chọn 0 tại xác nhận để quay lại.
 - 2: bỏ lựa chọn TV cũ, nhập IP khác và kết nối.
-- 3: chỉ dùng sau kết nối. Hiện model/IP; chọn 1 để khởi động TV vào Recovery hoặc 0 để hủy. Không tự xóa dữ liệu.
+- 3 (Reset cứng TV): chỉ dùng sau kết nối. Hiện model/IP; chọn 1 để khởi động TV vào Recovery hoặc 0 để hủy. Không tự xóa dữ liệu.
 - 0 ở menu chính: thoát.
 
 Cài kết thúc: Enter để về menu, 0 để thoát. Nếu cài lỗi, giữ nhật ký trong ~/.xiaomi-tv-tool/logs để kiểm tra.
